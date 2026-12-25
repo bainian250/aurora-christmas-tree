@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A high-performance, interactive 3D Christmas tree experience."
+    />
+    <meta name="theme-color" content="#040710" />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <link rel="preconnect" href="https://storage.googleapis.com" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23f3c474' d='M32 4l6 17 18 2-14 12 4 18-14-9-14 9 4-18L8 23l18-2z'/%3E%3C/svg%3E"
+    />
+    <title>Aurora Christmas</title>
+    <script type="module" crossorigin src="./assets/index-DZRJxl-a.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BWIONeMy.css">
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="scene" aria-label="Interactive Christmas tree"></canvas>
+
+      <header class="site-header">
+        <div class="eyebrow">
+          <i data-lucide="sparkles" aria-hidden="true"></i>
+          <span>Christmas Night</span>
+        </div>
+        <h1>Merry Christmas</h1>
+        <p>愿今夜的星光，落在你身旁。</p>
+      </header>
+
+      <div class="toolbar" aria-label="Scene controls">
+        <button
+          id="memory-button"
+          class="icon-button"
+          type="button"
+          title="回忆相册"
+          aria-label="回忆相册"
+        >
+          <i data-lucide="images" aria-hidden="true"></i>
+          <span>MEMORIES</span>
+        </button>
+        <button
+          id="camera-button"
+          class="icon-button"
+          type="button"
+          title="开启手势控制"
+          aria-label="开启手势控制"
+          aria-pressed="false"
+        >
+          <i data-lucide="camera" aria-hidden="true"></i>
+          <span>GESTURE</span>
+        </button>
+        <button
+          id="quality-button"
+          class="icon-button"
+          type="button"
+          title="画质模式"
+          aria-label="画质模式"
+        >
+          <i data-lucide="gauge" aria-hidden="true"></i>
+          <span id="quality-label">AUTO</span>
+        </button>
+        <button
+          id="reset-button"
+          class="icon-button"
+          type="button"
+          title="重置视角"
+          aria-label="重置视角"
+        >
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+        </button>
+        <button
+          id="fullscreen-button"
+          class="icon-button"
+          type="button"
+          title="全屏"
+          aria-label="全屏"
+        >
+          <i data-lucide="maximize-2" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <section id="gesture-panel" class="gesture-panel" aria-label="Hand tracking" aria-hidden="true">
+        <div class="gesture-panel__header">
+          <span>Gesture tracking</span>
+          <button
+            id="gesture-close"
+            class="plain-button"
+            type="button"
+            title="关闭摄像头"
+            aria-label="关闭摄像头"
+          >
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="gesture-panel__stage">
+          <video id="camera-preview" playsinline muted></video>
+          <canvas id="landmark-canvas"></canvas>
+          <div id="gesture-empty" class="gesture-panel__empty">
+            <i data-lucide="camera" aria-hidden="true"></i>
+            <span>STANDBY</span>
+          </div>
+          <div id="gesture-badge" class="gesture-badge">IDLE</div>
+        </div>
+        <div class="gesture-panel__footer">
+          <span id="camera-status">Camera off</span>
+          <span id="gesture-latency">-- ms</span>
+        </div>
+      </section>
+
+      <div id="hand-cursor" class="hand-cursor" aria-hidden="true">
+        <div class="hand-cursor__ring"></div>
+        <div class="hand-cursor__dot"></div>
+        <span id="hand-cursor-label">HOVER</span>
+      </div>
+
+      <section id="performance-panel" class="performance-panel" aria-label="Performance">
+        <div class="performance-panel__header">
+          <span>Performance</span>
+          <button
+            id="panel-toggle"
+            class="plain-button"
+            type="button"
+            title="收起性能面板"
+            aria-label="收起性能面板"
+            aria-expanded="true"
+          >
+            <i data-lucide="chevron-down" aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="performance-panel__body">
+          <div class="metric metric--primary">
+            <strong id="fps-value">--</strong>
+            <span>FPS</span>
+          </div>
+          <div class="metric">
+            <strong id="frame-value">--</strong>
+            <span>FRAME MS</span>
+          </div>
+          <div class="metric">
+            <strong id="p95-value">--</strong>
+            <span>P95 MS</span>
+          </div>
+          <div class="metric">
+            <strong id="dpr-value">--</strong>
+            <span>DPR</span>
+          </div>
+          <div class="performance-panel__footer">
+            <span id="refresh-value">REFRESH --</span>
+            <span id="quality-status">BALANCED</span>
+          </div>
+        </div>
+      </section>
+
+      <aside id="gesture-guide" class="gesture-guide" aria-label="Gesture guide">
+        <button
+          id="gesture-guide-toggle"
+          class="gesture-guide__toggle"
+          type="button"
+          aria-expanded="true"
+          title="收起手势说明"
+        >
+          <i data-lucide="hand" aria-hidden="true"></i>
+          <span>GESTURE</span>
+          <i data-lucide="chevron-down" aria-hidden="true"></i>
+        </button>
+        <div class="gesture-guide__body">
+          <div><span>张开手掌</span><strong>星光散开</strong></div>
+          <div><span>握拳</span><strong>重新聚合</strong></div>
+          <div><span>移动手掌</span><strong>选择相框</strong></div>
+          <div><span>边缘停留</span><strong>光标延伸</strong></div>
+          <div><span>捏合</span><strong>放大相框</strong></div>
+          <div><span>握拳竖拇指</span><strong>放大星冠</strong></div>
+        </div>
+      </aside>
+
+      <section id="memory-viewer" class="memory-viewer" aria-hidden="true">
+        <div class="memory-viewer__backdrop"></div>
+        <div
+          class="memory-viewer__shell"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="memory-title"
+        >
+          <header class="memory-viewer__header">
+            <div>
+              <span class="memory-viewer__eyebrow">Memory Gallery</span>
+              <h2 id="memory-title">冬夜回忆</h2>
+            </div>
+            <div class="memory-viewer__actions">
+              <button
+                id="memory-upload"
+                class="icon-button"
+                type="button"
+                title="添加照片"
+                aria-label="添加照片"
+              >
+                <i data-lucide="plus" aria-hidden="true"></i>
+              </button>
+              <button
+                id="memory-close"
+                class="icon-button"
+                type="button"
+                title="关闭相册"
+                aria-label="关闭相册"
+              >
+                <i data-lucide="x" aria-hidden="true"></i>
+              </button>
+            </div>
+          </header>
+
+          <div id="memory-stage" class="memory-stage">
+            <img id="memory-image" alt="" />
+            <button
+              id="memory-prev"
+              class="memory-arrow memory-arrow--prev"
+              type="button"
+              title="上一张"
+              aria-label="上一张"
+            >
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+            </button>
+            <button
+              id="memory-next"
+              class="memory-arrow memory-arrow--next"
+              type="button"
+              title="下一张"
+              aria-label="下一张"
+            >
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+            <div id="memory-empty" class="memory-empty">NO MEMORIES YET</div>
+          </div>
+
+          <div class="memory-viewer__meta">
+            <span id="memory-counter">0 / 0</span>
+          </div>
+          <div id="memory-thumbnails" class="memory-thumbnails"></div>
+          <p class="memory-viewer__help">使用箭头或缩略图切换照片</p>
+          <input id="memory-file-input" type="file" accept="image/*" multiple hidden />
+        </div>
+      </section>
+
+      <div class="scene-caption" aria-hidden="true">
+        <span>3D</span>
+        <span class="scene-caption__line"></span>
+        <span>GPU PARTICLES</span>
+      </div>
+    </main>
+  </body>
+</html>
